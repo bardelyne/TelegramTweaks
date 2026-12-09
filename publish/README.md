@@ -39,3 +39,7 @@ Telegram renames its internal code with every release. Telegram Tweaks finds wha
 ## Privacy
 
 Everything stays on your phone. Kept messages and edit history are stored inside Telegram's own private storage and are removed if you uninstall Telegram. The module has no internet permission and sends nothing anywhere.
+
+## Source code
+
+[github.com/bardelyne/TelegramTweaks](https://github.com/bardelyne/TelegramTweaks), licensed under GPL-3.0.

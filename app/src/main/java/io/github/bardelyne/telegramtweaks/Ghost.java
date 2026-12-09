@@ -49,18 +49,24 @@ final class Ghost {
     private static final int MESSAGES_SEND_MULTI_MEDIA = 0x1bf89d74;
     private static final int MESSAGES_FORWARD_MESSAGES = 0x13704a7c;
     private static final int MESSAGES_SEND_INLINE_BOT_RESULT = 0xc0cf7646;
+    // sending into a secret chat (text, and media); not service messages, which Telegram sends on its own
+    private static final int MESSAGES_SEND_ENCRYPTED = 0x44fa7a15;
+    private static final int MESSAGES_SEND_ENCRYPTED_FILE = 0x5559481d;
     // peers
     // Ads: sponsored messages in channels (and under videos), the newer feed variant, and sponsored
     // chats in search results. Not asking for them means Telegram has none to show.
     private static final int MESSAGES_GET_SPONSORED_MESSAGES = 0x3d6ce850;
     private static final int FEED_GET_SPONSORED_MESSAGES = -2018568492;
     private static final int CONTACTS_GET_SPONSORED_PEERS = -1228356717;
+    // "X took a screenshot" in private chats with timed media; Telegram 13 doesn't send it, but older
+    // code paths still could.
+    private static final int MESSAGES_SEND_SCREENSHOT_NOTIFICATION = -1589618665;
 
     private static final int INPUT_PEER_CHANNEL = 0x27bcbbfc;
     private static final int INPUT_CHANNEL = 0xf35aec28;
 
     /** What to do with a request class, decided once per class. */
-    private enum Rule { ALLOW, READ, TYPING, STORIES, ONLINE, SEND, FORWARD, ADS }
+    private enum Rule { ALLOW, READ, READ_SECRET, TYPING, STORIES, ONLINE, SEND, SEND_SECRET, FORWARD, ADS, SCREENSHOT }
 
     private final Env env;
     private final Map<Class<?>, Rule> rules = new ConcurrentHashMap<>();
@@ -69,10 +75,14 @@ final class Ghost {
 
     private Method send;               // sendRequest(TLObject, RequestDelegate)
     private Object noReply;            // a RequestDelegate that ignores the answer
-    private Class<?> readHistory, channelsReadHistory, inputChannel;
+    private Class<?> readHistory, channelsReadHistory, inputChannel, readEncryptedHistory;
+
+    /** The running instance, for {@link SecretChats}' timer button. */
+    static volatile Ghost instance;
 
     Ghost(Env env) {
         this.env = env;
+        instance = this;
     }
 
     void install() {
@@ -96,10 +106,16 @@ final class Ghost {
                     switch (rule) {
                         case READ:
                             return decide(chain, request, Keys.GHOST_READ);
+                        case READ_SECRET:
+                            return decide(chain, request, Keys.GHOST_READ_SECRET);
                         case TYPING:
                             return decide(chain, request, Keys.GHOST_TYPING);
                         case STORIES:
                             return decide(chain, request, Keys.GHOST_STORIES);
+                        case SCREENSHOT:
+                            if (!env.settings.on(Keys.SCREENSHOTS)) return chain.proceed();
+                            note("blocked", request);
+                            return 0;
                         case ADS:
                             if (!env.settings.on(Keys.HIDE_ADS)) return chain.proceed();
                             env.status.adsBlocked.incrementAndGet();
@@ -108,6 +124,11 @@ final class Ghost {
                         case ONLINE:
                             if (isOffline(request)) break; // going offline is always fine
                             return decide(chain, request, Keys.GHOST_ONLINE);
+                        case SEND_SECRET: {
+                            Object token = chain.proceed();
+                            if (env.settings.on(Keys.GHOST_READ_SECRET)) markSecretReadAfterSending(chain.getThisObject(), request);
+                            return token;
+                        }
                         case SEND:
                         case FORWARD: {
                             Object token = chain.proceed();
@@ -177,9 +198,10 @@ final class Ghost {
 
     private static Rule ruleFor(Class<?> cls) {
         switch (constructorOf(cls)) {
+            case MESSAGES_READ_ENCRYPTED_HISTORY:
+                return Rule.READ_SECRET;
             case MESSAGES_READ_HISTORY:
             case CHANNELS_READ_HISTORY:
-            case MESSAGES_READ_ENCRYPTED_HISTORY:
             case MESSAGES_READ_DISCUSSION:
             case MESSAGES_READ_MESSAGE_CONTENTS:
             case CHANNELS_READ_MESSAGE_CONTENTS:
@@ -197,12 +219,17 @@ final class Ghost {
             case MESSAGES_SEND_MULTI_MEDIA:
             case MESSAGES_SEND_INLINE_BOT_RESULT:
                 return Rule.SEND;
+            case MESSAGES_SEND_ENCRYPTED:
+            case MESSAGES_SEND_ENCRYPTED_FILE:
+                return Rule.SEND_SECRET;
             case MESSAGES_FORWARD_MESSAGES:
                 return Rule.FORWARD;
             case MESSAGES_GET_SPONSORED_MESSAGES:
             case FEED_GET_SPONSORED_MESSAGES:
             case CONTACTS_GET_SPONSORED_PEERS:
                 return Rule.ADS;
+            case MESSAGES_SEND_SCREENSHOT_NOTIFICATION:
+                return Rule.SCREENSHOT;
             default:
                 return Rule.ALLOW;
         }
@@ -244,6 +271,7 @@ final class Ghost {
             readHistory = tlClass("TL_messages_readHistory", MESSAGES_READ_HISTORY);
             channelsReadHistory = tlClass("TL_channels_readHistory", CHANNELS_READ_HISTORY);
             inputChannel = tlClass("TL_inputChannel", INPUT_CHANNEL);
+            readEncryptedHistory = tlClass("TL_messages_readEncryptedHistory", MESSAGES_READ_ENCRYPTED_HISTORY);
             return true;
         } catch (Throwable t) {
             env.e("ghost: read on reply unavailable", t);
@@ -282,6 +310,55 @@ final class Ghost {
             env.i("ghost: marked chat read after sending (" + read.getClass().getSimpleName() + ")");
         } catch (Throwable t) {
             env.e("ghost: could not mark chat read after sending", t);
+        }
+    }
+
+    /**
+     * The same for secret chats. Here it matters more: the other person's self-destruct timer only starts
+     * once their phone hears you've read their messages, so without this their copies never expire.
+     */
+    private void markSecretReadAfterSending(Object connectionsManager, Object sendRequest) {
+        if (send == null || readEncryptedHistory == null) return;
+        try {
+            Object peer = sendRequest.getClass().getField("peer").get(sendRequest);
+            if (peer == null) return;
+            int now = (int) connectionsManager.getClass().getMethod("getCurrentTime").invoke(connectionsManager);
+            Object read = readEncryptedHistory.getDeclaredConstructor().newInstance();
+            readEncryptedHistory.getField("peer").set(read, peer);
+            readEncryptedHistory.getField("max_date").setInt(read, now);
+            SecretChats.markedRead(peer.getClass().getField("chat_id").getInt(peer), now);
+            ours.add(read);
+            send.invoke(connectionsManager, read, noReply);
+            env.status.readOnReply.incrementAndGet();
+            env.i("ghost: marked secret chat read after sending");
+        } catch (Throwable t) {
+            env.e("ghost: could not mark secret chat read after sending", t);
+        }
+    }
+
+    /**
+     * Marks a secret chat read up to {@code maxDate} on the other phone (getting past our own block).
+     * Secret chats can only mark read "up to a date", never a single message.
+     */
+    boolean markSecretRead(Object connectionsManager, Object encryptedChat, int maxDate) {
+        if (send == null || readEncryptedHistory == null) return false;
+        try {
+            Class<?> ec = encryptedChat.getClass();
+            int chatId = ec.getField("id").getInt(encryptedChat);
+            Class<?> inputClass = readEncryptedHistory.getField("peer").getType();
+            Object peer = inputClass.getDeclaredConstructor().newInstance();
+            inputClass.getField("chat_id").setInt(peer, chatId);
+            inputClass.getField("access_hash").setLong(peer, ec.getField("access_hash").getLong(encryptedChat));
+            Object read = readEncryptedHistory.getDeclaredConstructor().newInstance();
+            readEncryptedHistory.getField("peer").set(read, peer);
+            readEncryptedHistory.getField("max_date").setInt(read, maxDate);
+            ours.add(read);
+            send.invoke(connectionsManager, read, noReply);
+            SecretChats.markedRead(chatId, maxDate);
+            return true;
+        } catch (Throwable t) {
+            env.e("ghost: could not mark secret chat read", t);
+            return false;
         }
     }
 

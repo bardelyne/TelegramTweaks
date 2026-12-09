@@ -96,6 +96,7 @@ final class StatusBridge {
     /** One toast per Telegram version, only when something didn't attach. */
     private void warnIfBroken(Context context, String version, long code) {
         String broken = env.status.broken();
+        if (!broken.isEmpty()) env.w("status: problems: " + env.status.problemText());
         File marker = new File(env.dir, "warned_version");
         try {
             String last = marker.isFile() ? new String(Files.readAllBytes(marker.toPath()), StandardCharsets.UTF_8) : "";

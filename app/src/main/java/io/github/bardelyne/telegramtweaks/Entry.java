@@ -24,9 +24,14 @@ public final class Entry extends XposedModule {
         // why and switches itself off, and the others keep working.
         try (Lookup lookup = new Lookup(env)) {
             new AntiDelete(env, store, lookup).install();
-            new Marks(env, store, edits, lookup).install();
+            SecretChats secret = new SecretChats(env, store, lookup);
+            secret.install();
+            new KeptChats(env, store, lookup).install();
+            new Marks(env, store, edits, lookup, secret).install();
+            new Tweaks(env, lookup).install();
         }
         new EditHistory(env, edits).install();
+        new Protected(env).install();
         new Ghost(env).install();
         new StatusBridge(env).install();
     }

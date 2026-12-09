@@ -25,6 +25,7 @@ final class Status {
     final AtomicInteger readOnReply = new AtomicInteger();
     final AtomicInteger edits = new AtomicInteger();
     final AtomicInteger adsBlocked = new AtomicInteger();
+    final AtomicInteger timedKept = new AtomicInteger();
     /** Messages with a saved edit history on this phone. */
     volatile int editedTotal;
     final long startedAt = System.currentTimeMillis();
@@ -47,6 +48,17 @@ final class Status {
         Feature f = features.get(feature);
         if (f == null || f.ok == 0) return State.BROKEN;
         return f.ok == f.total ? State.WORKING : State.PARTIAL;
+    }
+
+    /** Every recorded problem, for the log. */
+    synchronized String problemText() {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Feature> e : features.entrySet()) {
+            if (e.getValue().problems.length() == 0) continue;
+            if (sb.length() > 0) sb.append(" | ");
+            sb.append(e.getKey()).append(": ").append(e.getValue().problems.toString().replace("\n", "; "));
+        }
+        return sb.toString();
     }
 
     /** Human-readable names of features that are not fully working. */
@@ -72,6 +84,7 @@ final class Status {
         b.putInt("readOnReply", readOnReply.get());
         b.putInt("edits", edits.get());
         b.putInt("adsBlocked", adsBlocked.get());
+        b.putInt("timedKept", timedKept.get());
         b.putInt("editedTotal", editedTotal);
         for (String id : Keys.FEATURES) {
             Feature f = features.get(id);
@@ -90,6 +103,12 @@ final class Status {
             case Keys.F_EDIT_HISTORY: return "Edit history";
             case Keys.F_SECONDS: return "Seconds in message time";
             case Keys.F_ADS: return "Hide ads";
+            case Keys.F_UNLOCK: return "Unlock protected chats";
+            case Keys.F_TIMED_MEDIA: return "Keep view-once and timed media";
+            case Keys.F_SCREENSHOTS: return "Allow screenshots";
+            case Keys.F_SAVE_STORIES: return "Save stories";
+            case Keys.F_IDS: return "Show IDs";
+            case Keys.F_CHANNEL_SWITCH: return "No accidental channel switch";
             default: return feature;
         }
     }

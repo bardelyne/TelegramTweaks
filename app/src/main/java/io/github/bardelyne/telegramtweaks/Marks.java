@@ -34,11 +34,13 @@ final class Marks {
 
     private static final int RED = 0xFFE53935;
     private static final int BLUE = 0xFF3390EC;
+    private static final int ORANGE = 0xFFF5A623;
 
     private final Env env;
     private final KeptStore store;
     private final EditStore edits;
     private final Lookup lookup;
+    private final SecretChats secret;
 
     private Method getMessageObject, bgLeft, bgTop, bgRight, bgBottom;
     private Field messageOwner, msgId, msgOut, msgPeer, peerChannelId;
@@ -52,10 +54,15 @@ final class Marks {
 
     /** Where each cell last drew its history clock, for taps. Cells are only touched on the UI thread. */
     private final WeakHashMap<Object, RectF> clocks = new WeakHashMap<>();
+    /** Same for the secret chat timer button. */
+    private final WeakHashMap<Object, RectF> timers = new WeakHashMap<>();
+    private final Paint timerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path glass = new Path();
     private Object pressed;
 
-    Marks(Env env, KeptStore store, EditStore edits, Lookup lookup) {
+    Marks(Env env, KeptStore store, EditStore edits, Lookup lookup, SecretChats secret) {
         this.env = env;
+        this.secret = secret;
         this.store = store;
         this.edits = edits;
         this.lookup = lookup;
@@ -68,6 +75,9 @@ final class Marks {
         handPaint.setColor(0xFFFFFFFF);
         handPaint.setStyle(Paint.Style.STROKE);
         handPaint.setStrokeCap(Paint.Cap.ROUND);
+        timerPaint.setColor(ORANGE);
+        timerPaint.setStyle(Paint.Style.FILL);
+        timerPaint.setShadowLayer(1.5f * dp, 0, 0.5f * dp, 0x55000000);
     }
 
     void install() {
@@ -188,10 +198,12 @@ final class Marks {
         }
     }
 
-    /** A tap on a history clock opens the history; everything else goes to Telegram. */
+    /** A tap on a history clock opens the history, one on a timer button starts that timer; everything else goes to Telegram. */
     private boolean touch(Object cell, MotionEvent e) throws Exception {
-        RectF hit = clocks.get(cell);
-        boolean inside = hit != null && hit.contains(e.getX(), e.getY());
+        RectF clock = clocks.get(cell), timer = timers.get(cell);
+        boolean onClock = clock != null && clock.contains(e.getX(), e.getY());
+        boolean onTimer = !onClock && timer != null && timer.contains(e.getX(), e.getY());
+        boolean inside = onClock || onTimer;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 if (!inside) return false;
@@ -205,7 +217,8 @@ final class Marks {
             case MotionEvent.ACTION_UP:
                 if (pressed != cell) return false;
                 pressed = null;
-                if (inside) showHistory((View) cell);
+                if (onClock) showHistory((View) cell);
+                else if (onTimer) startTimer((View) cell);
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 if (pressed != cell) return false;
@@ -232,8 +245,19 @@ final class Marks {
         HistorySheet.show(cell, bounds, msgOut.getBoolean(message), versions);
     }
 
+    private void startTimer(View cell) throws Exception {
+        Object messageObject = getMessageObject.invoke(cell);
+        Object message = messageObject == null ? null : messageOwner.get(messageObject);
+        if (message == null) return;
+        boolean ok = secret.startTimer(message);
+        android.widget.Toast.makeText(cell.getContext(),
+                ok ? "Seen and timer started on their phone" : "Couldn't start the timer", android.widget.Toast.LENGTH_SHORT).show();
+        cell.invalidate();
+    }
+
     private void draw(Object cell, Canvas canvas) throws Exception {
         clocks.remove(cell);
+        timers.remove(cell);
         Object messageObject = getMessageObject.invoke(cell);
         if (messageObject == null) return;
         Object message = messageOwner.get(messageObject);
@@ -243,7 +267,9 @@ final class Marks {
         int id = msgId.getInt(message);
         boolean kept = env.settings.on(Keys.ANTI_DELETE) && store.isKept(channelId, id);
         boolean history = env.settings.on(Keys.EDIT_HISTORY) && edits.hasHistory(channelId, id);
-        if (!kept && !history) return;
+        // Nothing left to time on their phone once they deleted it.
+        boolean timer = !store.isKept(channelId, id) && secret != null && secret.timerPending(message);
+        if (!kept && !history && !timer) return;
 
         float size = 18 * dp;
         float gap = 6 * dp;
@@ -255,7 +281,7 @@ final class Marks {
         // stacked when the bubble is so wide the second mark would fall off the screen.
         boolean out = msgOut.getBoolean(message);
         float step = (size + 5 * dp) * (out ? -1 : 1);
-        boolean both = kept && history;
+        boolean both = (kept ? 1 : 0) + (history ? 1 : 0) + (timer ? 1 : 0) > 1;
         boolean sideways = !both || (out ? left + step >= 0 : left + step + size <= ((View) cell).getWidth());
         if (kept) {
             drawBin(canvas, left, bottom - size, size);
@@ -267,7 +293,34 @@ final class Marks {
             drawClock(canvas, left, top, size);
             float slop = 10 * dp;
             clocks.put(cell, new RectF(left - slop, top - slop, left + size + slop, top + size + slop));
+            if (sideways) left += step;
+            else bottom -= size + 6 * dp;
         }
+        if (timer) {
+            float top = bottom - size;
+            drawTimer(canvas, left, top, size);
+            float slop = 10 * dp;
+            timers.put(cell, new RectF(left - slop, top - slop, left + size + slop, top + size + slop));
+        }
+    }
+
+    /** An orange disc with a white hourglass: "tap to start their self-destruct timer". */
+    private void drawTimer(Canvas c, float x, float y, float s) {
+        float cx = x + s / 2, cy = y + s / 2, r = s / 2;
+        c.drawCircle(cx, cy, r, timerPaint);
+        float w = r * 0.42f, h = r * 0.52f;
+        handPaint.setStrokeWidth(s * 0.08f);
+        c.drawLine(cx - w * 1.15f, cy - h, cx + w * 1.15f, cy - h, handPaint);
+        c.drawLine(cx - w * 1.15f, cy + h, cx + w * 1.15f, cy + h, handPaint);
+        glass.reset();
+        glass.moveTo(cx - w, cy - h);
+        glass.lineTo(cx + w, cy - h);
+        glass.lineTo(cx, cy);
+        glass.lineTo(cx + w, cy + h);
+        glass.lineTo(cx - w, cy + h);
+        glass.lineTo(cx, cy);
+        glass.close();
+        c.drawPath(glass, handPaint);
     }
 
     /** A blue disc with a white clock face: "this message has history". */

@@ -247,7 +247,9 @@ public final class MainActivity extends Activity {
         // Messages
         LinearLayout msgs = block("Messages");
         msgs.addView(featureRow(0, 0, Keys.ANTI_DELETE, "Anti-delete",
-                "Keep messages other people delete, marked with a red bin.",
+                "Keep messages other people delete, marked with a red bin. Whole chats stay too: private and "
+                        + "secret chats the other person deletes, and groups and channels that are deleted or "
+                        + "remove you, with everything you'd already loaded.",
                 reportPkg, Keys.F_ANTI_DELETE, reportPkg == null ? null
                         : reports.getInt(reportPkg + ".keptTotal", 0) + " kept"));
         View del = row(0, 0, "Delete kept messages", null, null, null, v -> confirmDeleteKept());
@@ -272,6 +274,40 @@ public final class MainActivity extends Activity {
         gap("Turning anti-delete off hides kept messages until you turn it back on; reopen a chat to see "
                 + "the change. Delete kept messages removes them for good.");
 
+        // Protected content
+        LinearLayout prot = block("Protected content");
+        prot.addView(featureRow(0, 0, Keys.UNLOCK, "Unlock protected chats",
+                "Save and copy in channels, groups and chats that turned this off.",
+                reportPkg, Keys.F_UNLOCK, null));
+        prot.addView(divider(false));
+        prot.addView(featureRow(0, 0, Keys.TIMED_MEDIA, "Keep view-once and timed media",
+                "Photos, videos and voice messages that self-destruct open like normal ones and stay.",
+                reportPkg, Keys.F_TIMED_MEDIA, reportPkg == null ? null
+                        : reports.getInt(reportPkg + ".timedKept", 0) + " kept this session"));
+        prot.addView(divider(false));
+        prot.addView(featureRow(0, 0, Keys.SCREENSHOTS, "Allow screenshots",
+                "Screenshots and screen recording work everywhere in Telegram. Nobody is told.",
+                reportPkg, Keys.F_SCREENSHOTS, null));
+        prot.addView(divider(false));
+        prot.addView(featureRow(0, 0, Keys.SAVE_STORIES, "Save stories",
+                "Save to gallery in the ⋮ menu of anyone's story, including protected ones.",
+                reportPkg, Keys.F_SAVE_STORIES, null));
+        root.addView(prot);
+        gap("These apply to messages and stories as Telegram loads them; reopen a chat or story if one "
+                + "was already open.");
+
+        // Interface
+        LinearLayout ui = block("Interface");
+        ui.addView(featureRow(0, 0, Keys.SHOW_IDS, "Show IDs",
+                "User, group and channel ID in every profile's ⋮ menu. Tap it to copy.",
+                reportPkg, Keys.F_IDS, null));
+        ui.addView(divider(false));
+        ui.addView(featureRow(0, 0, Keys.NO_CHANNEL_SWITCH, "No accidental channel switch",
+                "Pulling up at the end of a channel no longer jumps to the next unread one.",
+                reportPkg, Keys.F_CHANNEL_SWITCH, null));
+        root.addView(ui);
+        gap(null);
+
         // Ghost mode
         LinearLayout ghost = block("Ghost mode");
         String[] g = statusOf(reportPkg, Keys.F_GHOST, reportPkg == null ? null
@@ -282,6 +318,11 @@ public final class MainActivity extends Activity {
         ghost.addView(switchRow(0, 0, Keys.GHOST_READ, "Hide read receipts",
                 "Also \"listened\" on voice and video. When you send a message in a chat, it's marked read, "
                         + "since you've clearly seen it.", null));
+        ghost.addView(divider(false));
+        ghost.addView(switchRow(0, 0, Keys.GHOST_READ_SECRET, "Hide read receipts in secret chats",
+                "Nothing self-destructs on your phone. When you send a message, the chat is marked read and "
+                        + "their timers start. Tap the orange hourglass next to a message to mark it seen and "
+                        + "start its timer on their phone (earlier ones too).", null));
         ghost.addView(divider(false));
         ghost.addView(switchRow(0, 0, Keys.GHOST_TYPING, "Hide typing",
                 "No \"typing…\", \"recording…\" or \"choosing a sticker…\"", null));

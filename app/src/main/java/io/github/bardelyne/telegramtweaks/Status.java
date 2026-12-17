@@ -61,13 +61,16 @@ final class Status {
         return sb.toString();
     }
 
-    /** Human-readable names of features that are not fully working. */
+    /**
+     * Feature keys that are not fully working, as a comma-separated list; the caller resolves their
+     * display names through the module's own resources.
+     */
     synchronized String broken() {
         StringBuilder sb = new StringBuilder();
         for (String id : Keys.FEATURES) {
             if (state(id) == State.WORKING) continue;
             if (sb.length() > 0) sb.append(", ");
-            sb.append(label(id));
+            sb.append(id);
         }
         return sb.toString();
     }
@@ -94,22 +97,5 @@ final class Status {
             b.putString("f." + id + ".problems", f == null ? "not started" : f.problems.toString());
         }
         return b;
-    }
-
-    static String label(String feature) {
-        switch (feature) {
-            case Keys.F_ANTI_DELETE: return "Anti-delete";
-            case Keys.F_GHOST: return "Ghost mode";
-            case Keys.F_EDIT_HISTORY: return "Edit history";
-            case Keys.F_SECONDS: return "Seconds in message time";
-            case Keys.F_ADS: return "Hide ads";
-            case Keys.F_UNLOCK: return "Unlock protected chats";
-            case Keys.F_TIMED_MEDIA: return "Keep view-once and timed media";
-            case Keys.F_SCREENSHOTS: return "Allow screenshots";
-            case Keys.F_SAVE_STORIES: return "Save stories";
-            case Keys.F_IDS: return "Show IDs";
-            case Keys.F_CHANNEL_SWITCH: return "No accidental channel switch";
-            default: return feature;
-        }
     }
 }

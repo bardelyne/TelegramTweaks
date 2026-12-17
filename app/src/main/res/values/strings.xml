@@ -2,4 +2,118 @@
 <resources>
     <string name="app_name">Telegram Tweaks</string>
     <string name="module_description">Anti-delete, edit history and ghost mode for Telegram.</string>
+
+    <!-- Sections -->
+    <string name="str_version">version</string>
+    <string name="section_status">Status</string>
+    <string name="section_messages">Messages</string>
+    <string name="section_protected">Protected content</string>
+    <string name="section_interface">Interface</string>
+    <string name="section_ghost">Ghost mode</string>
+
+    <!-- Status block -->
+    <string name="str_module_not_active">Module not active</string>
+    <string name="str_enable_hint">Enable Telegram Tweaks in LSPosed, then restart Telegram.</string>
+    <string name="str_module_active">Module active</string>
+    <string name="str_not_installed">Telegram not installed</string>
+    <string name="status_cant_tell">Can\'t tell while the module isn\'t active</string>
+    <string name="status_not_running">Not running</string>
+    <string name="status_open_once">open it once to get a report</string>
+    <string name="status_older_build">Running an older Telegram Tweaks build · restart Telegram</string>
+    <string name="status_running_build">Running with this build</string>
+    <string name="status_waiting_report">waiting for its report…</string>
+    <string name="report_from_version">Report is from Telegram %1$s; open Telegram to check this version</string>
+    <string name="status_no_report">No status yet · open Telegram, then Refresh status</string>
+
+    <!-- Features: Messages -->
+    <string name="feature_anti_delete">Anti-delete</string>
+    <string name="feature_anti_delete_summary">Keep messages other people delete, marked with a red bin. Whole chats stay too: private and secret chats the other person deletes, and groups and channels that are deleted or remove you, with everything you\'d already loaded.</string>
+    <string name="action_delete_kept">Delete kept messages</string>
+    <string name="feature_edit_history">Edit history</string>
+    <string name="feature_edit_history_summary">Save every version of edited messages. Tap the blue clock next to a message.</string>
+    <string name="feature_seconds">Seconds in message time</string>
+    <string name="feature_seconds_summary">Show when each message was sent down to the second, like 1:14:07 PM.</string>
+    <string name="feature_ads">Hide ads</string>
+    <string name="feature_ads_summary">No sponsored messages in channels or under videos, and no sponsored chats in search.</string>
+
+    <!-- Features: Protected content -->
+    <string name="feature_unlock">Unlock protected chats</string>
+    <string name="feature_unlock_summary">Save and copy in channels, groups and chats that turned this off.</string>
+    <string name="feature_timed_media">Keep view-once and timed media</string>
+    <string name="feature_timed_media_summary">Photos, videos and voice messages that self-destruct open like normal ones and stay.</string>
+    <string name="feature_screenshots">Allow screenshots</string>
+    <string name="feature_screenshots_summary">Screenshots and screen recording work everywhere in Telegram. Nobody is told.</string>
+    <string name="feature_save_stories">Save stories</string>
+    <string name="feature_save_stories_summary">Save to gallery in the ⋮ menu of anyone\'s story, including protected ones.</string>
+
+    <!-- Features: Interface -->
+    <string name="feature_show_ids">Show IDs</string>
+    <string name="feature_show_ids_summary">User, group and channel ID in every profile\'s ⋮ menu. Tap it to copy.</string>
+    <string name="feature_no_channel_switch">No accidental channel switch</string>
+    <string name="feature_no_channel_switch_summary">Pulling up at the end of a channel no longer jumps to the next unread one.</string>
+
+    <!-- Features: Ghost mode -->
+    <string name="feature_ghost">Ghost mode</string>
+    <string name="feature_hide_read">Hide read receipts</string>
+    <string name="feature_hide_read_summary">Also \"listened\" on voice and video. When you send a message in a chat, it\'s marked read, since you\'ve clearly seen it.</string>
+    <string name="feature_hide_read_secret">Hide read receipts in secret chats</string>
+    <string name="feature_hide_read_secret_summary">Nothing self-destructs on your phone. When you send a message, the chat is marked read and their timers start. Tap the orange hourglass next to a message to mark it seen and start its timer on their phone (earlier ones too).</string>
+    <string name="feature_hide_typing">Hide typing</string>
+    <string name="feature_hide_typing_summary">No \"typing…\", \"recording…\" or \"choosing a sticker…\"</string>
+    <string name="feature_stay_offline">Stay offline</string>
+    <string name="feature_stay_offline_summary">Sending a message may still show you briefly</string>
+    <string name="feature_hide_story_views">Hide story views</string>
+    <string name="ghost_status_fmt">%1$d blocked · %2$d read on reply this session</string>
+
+    <!-- Actions -->
+    <string name="action_refresh_status">Refresh status</string>
+    <string name="action_open_telegram">Open Telegram</string>
+
+    <!-- Package names -->
+    <string name="telegram_name">Telegram</string>
+    <string name="telegram_web">Telegram (web)</string>
+    <string name="telegram_beta">Telegram Beta</string>
+
+    <!-- Counters -->
+    <string name="kept_count">%d kept</string>
+    <string name="edited_count">%d edited</string>
+    <string name="ads_count">%d ad requests blocked this session</string>
+    <string name="timed_count">%d kept this session</string>
+
+    <!-- Status lines -->
+    <string name="status_working_on">Working on %1$s</string>
+    <string name="status_partly_on">Partly working on %1$s (%2$d/%3$d)</string>
+    <string name="status_not_on">Not working on %1$s</string>
+    <string name="status_not_started">not started</string>
+
+    <!-- Notes -->
+    <string name="note_anti_delete">Turning anti-delete off hides kept messages until you turn it back on; reopen a chat to see the change. Delete kept messages removes them for good.</string>
+    <string name="note_protected">These apply to messages and stories as Telegram loads them; reopen a chat or story if one was already open.</string>
+    <string name="note_switches">Switches take effect immediately. After a Telegram update, check Status here first: each feature says whether it found what it needs in the new version.</string>
+
+    <!-- Delete kept confirmation -->
+    <string name="every_kept_message">every kept message</string>
+    <string name="confirm_delete_title">Delete kept messages?</string>
+    <string name="confirm_delete_what">%d kept messages</string>
+    <string name="confirm_delete_msg">Telegram will delete %1$s, the same way it would have without Telegram Tweaks. This can\'t be undone. If Telegram isn\'t running, it happens when it next starts.</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_cancel">Cancel</string>
+
+    <!-- Relative time -->
+    <string name="ago_earlier">earlier</string>
+    <string name="ago_just_now">just now</string>
+
+    <!-- History sheet -->
+    <string name="sheet_versions">%1$d versions · last edited %2$s</string>
+    <string name="sheet_original">Original</string>
+    <string name="sheet_current">Current</string>
+    <string name="sheet_edit">Edit %d</string>
+    <string name="sheet_hint">Long-press a version to copy it</string>
+    <string name="sheet_close">Close</string>
+    <string name="sheet_copied">%1$s copied</string>
+    <string name="sheet_no_text">(no text)</string>
+
+    <!-- Toast on broken features -->
+    <string name="toast_broken">Telegram Tweaks: %1$s not working on Telegram %2$s. Open Telegram Tweaks for details.</string>
+
 </resources>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Telegram Tweaks</string>
+    <string name="module_description">为 Telegram 提供防删除、编辑历史和幽灵模式。</string>
+
+    <!-- Sections -->
+    <string name="str_version">版本</string>
+    <string name="section_status">状态</string>
+    <string name="section_messages">消息</string>
+    <string name="section_protected">受保护内容</string>
+    <string name="section_interface">界面</string>
+    <string name="section_ghost">幽灵模式</string>
+
+    <!-- Status block -->
+    <string name="str_module_not_active">模块未激活</string>
+    <string name="str_enable_hint">请在 LSPosed 中启用 Telegram Tweaks，然后重启 Telegram。</string>
+    <string name="str_module_active">模块已激活</string>
+    <string name="str_not_installed">未安装 Telegram</string>
+    <string name="status_cant_tell">模块未激活时无法判断</string>
+    <string name="status_not_running">未运行</string>
+    <string name="status_open_once">打开一次以获取报告</string>
+    <string name="status_older_build">正在运行较旧的 Telegram Tweaks 版本 · 请重启 Telegram</string>
+    <string name="status_running_build">当前版本运行正常</string>
+    <string name="status_waiting_report">等待其报告……</string>
+    <string name="report_from_version">上次报告来自 Telegram %1$s；请打开 Telegram 核对此版本</string>
+    <string name="status_no_report">暂无状态 · 打开 Telegram 后点击「刷新状态」</string>
+
+    <!-- Features: Messages -->
+    <string name="feature_anti_delete">防删除</string>
+    <string name="feature_anti_delete_summary">保留他人删除的消息（带红色垃圾桶标记）。整个会话也保留：对方删除的私聊和秘密会话，以及被删除或将你移除的群组和频道，连同你已加载的所有内容。</string>
+    <string name="action_delete_kept">删除已保留的消息</string>
+    <string name="feature_edit_history">编辑历史</string>
+    <string name="feature_edit_history_summary">保存编辑过的消息的每个版本。点击消息旁的蓝色时钟。</string>
+    <string name="feature_seconds">消息时间精确到秒</string>
+    <string name="feature_seconds_summary">显示每条消息的发送时间，精确到秒，例如 1:14:07 PM。</string>
+    <string name="feature_ads">隐藏广告</string>
+    <string name="feature_ads_summary">频道中、视频下方没有赞助消息，搜索结果中也没有赞助会话。</string>
+
+    <!-- Features: Protected content -->
+    <string name="feature_unlock">解锁受保护的会话</string>
+    <string name="feature_unlock_summary">在关闭了此项保护范围内的频道、群组和会话中也可保存和复制。</string>
+    <string name="feature_timed_media">保留阅后即焚和限时媒体</string>
+    <string name="feature_timed_media_summary">自毁的照片、视频和语音消息会像普通媒体一样打开并保留。</string>
+    <string name="feature_screenshots">允许截屏</string>
+    <string name="feature_screenshots_summary">Telegram 各处均可截屏和录屏。无人会被告知。</string>
+    <string name="feature_save_stories">保存故事</string>
+    <string name="feature_save_stories_summary">在任何人故事的 ⋮ 菜单中保存到相册，包括受保护的故事。</string>
+
+    <!-- Features: Interface -->
+    <string name="feature_show_ids">显示 ID</string>
+    <string name="feature_show_ids_summary">每个个人资料 ⋮ 菜单中的用户、群组和频道 ID。点击即可复制。</string>
+    <string name="feature_no_channel_switch">避免误切频道</string>
+    <string name="feature_no_channel_switch_summary">在频道底部上滑不再跳到下一个未读频道。</string>
+
+    <!-- Features: Ghost mode -->
+    <string name="feature_ghost">幽灵模式</string>
+    <string name="feature_hide_read">隐藏已读回执</string>
+    <string name="feature_hide_read_summary">语音和视频通话中也会隐藏「已收听」。在会话中发送消息时会被标记为已读，因为你显然已经看过了。</string>
+    <string name="feature_hide_read_secret">在秘密会话中隐藏已读回执</string>
+    <string name="feature_hide_read_secret_summary">你的手机上不会自毁。发送消息时，会话会被标记为已读，对方的计时器开始计时。点击消息旁的橙色沙漏可标记为已读并在其手机上启动计时（更早的消息也可以）。</string>
+    <string name="feature_hide_typing">隐藏正在输入</string>
+    <string name="feature_hide_typing_summary">不再显示「正在输入…」「正在录音…」或「正在选择贴纸…」</string>
+    <string name="feature_stay_offline">保持离线</string>
+    <string name="feature_stay_offline_summary">发送消息时仍可能短暂显示你的在线状态</string>
+    <string name="feature_hide_story_views">隐藏故事查看记录</string>
+    <string name="ghost_status_fmt">已屏蔽 %1$d 项 · 回复时标记已读 %2$d 项（本次会话）</string>
+
+    <!-- Actions -->
+    <string name="action_refresh_status">刷新状态</string>
+    <string name="action_open_telegram">打开 Telegram</string>
+
+    <!-- Package names -->
+    <string name="telegram_name">Telegram</string>
+    <string name="telegram_web">Telegram（网页版）</string>
+    <string name="telegram_beta">Telegram Beta</string>
+
+    <!-- Counters -->
+    <string name="kept_count">已保留 %d 条</string>
+    <string name="edited_count">已保存 %d 条编辑</string>
+    <string name="ads_count">已拦截 %d 条广告（本次会话）</string>
+    <string name="timed_count">本次会话已保留 %d 条</string>
+
+    <!-- Status lines -->
+    <string name="status_working_on">正常运行于 Telegram %1$s</string>
+    <string name="status_partly_on">部分正常于 Telegram %1$s（%2$d/%3$d）</string>
+    <string name="status_not_on">在 Telegram %1$s 上无法正常工作</string>
+    <string name="status_not_started">尚未开始</string>
+
+    <!-- Notes -->
+    <string name="note_anti_delete">关闭防删除会隐藏已保留的消息，直到重新开启；重新打开会话即可看到变化。删除已保留的消息会永久移除。</string>
+    <string name="note_protected">这些功能在 Telegram 加载消息和故事时生效；若某条消息或故事已打开，请重新打开。</string>
+    <string name="note_switches">开关立即生效。Telegram 更新后，请先在此处查看状态：每个功能都会说明在新版本中是否找到了所需的内容。</string>
+
+    <!-- Delete kept confirmation -->
+    <string name="every_kept_message">所有已保留的消息</string>
+    <string name="confirm_delete_title">删除已保留的消息？</string>
+    <string name="confirm_delete_what">%d 条已保留的消息</string>
+    <string name="confirm_delete_msg">Telegram 将删除%1$s，就像没有 Telegram Tweaks 时一样。此操作不可撤销：如果 Telegram 未运行，将在下次启动时执行。</string>
+    <string name="btn_delete">删除</string>
+    <string name="btn_cancel">取消</string>
+
+    <!-- Relative time -->
+    <string name="ago_earlier">更早</string>
+    <string name="ago_just_now">刚刚</string>
+
+    <!-- History sheet -->
+    <string name="sheet_versions">共 %1$d 个版本 · 最后一次编辑于 %2$s</string>
+    <string name="sheet_original">原始版本</string>
+    <string name="sheet_current">当前版本</string>
+    <string name="sheet_edit">第 %d 次修改</string>
+    <string name="sheet_hint">长按某个版本即可复制</string>
+    <string name="sheet_close">关闭</string>
+    <string name="sheet_copied">已复制%1$s</string>
+    <string name="sheet_no_text">（无文字）</string>
+
+    <!-- Toast on broken features -->
+    <string name="toast_broken">Telegram Tweaks：以下功能在 Telegram %2$s 上无法正常工作：%1$s。请打开 Telegram Tweaks 查看详情。</string>
+
+</resources>

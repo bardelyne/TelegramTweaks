@@ -86,11 +86,11 @@ final class HistorySheet {
         glp.setMargins(0, px(8), 0, px(10));
         root.addView(grip, glp);
 
-        TextView title = label("Edit history", 20, text, true);
+        TextView title = label(ctx.getString(R.string.feature_edit_history), 20, text, true);
         title.setPadding(px(20), 0, px(20), 0);
         root.addView(title);
         EditStore.Version last = versions.get(versions.size() - 1);
-        TextView sub = label(versions.size() + " versions · last edited " + when(last.date), 14, muted, false);
+        TextView sub = label(ctx.getString(R.string.sheet_versions, versions.size(), when(last.date)), 14, muted, false);
         sub.setPadding(px(20), px(2), px(20), px(12));
         root.addView(sub);
 
@@ -99,7 +99,9 @@ final class HistorySheet {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(px(10), px(10), px(10), px(10));
         for (int i = 0; i < versions.size(); i++) {
-            String tag = i == 0 ? "Original" : i == versions.size() - 1 ? "Current" : "Edit " + i;
+            String tag = i == 0 ? ctx.getString(R.string.sheet_original)
+                    : i == versions.size() - 1 ? ctx.getString(R.string.sheet_current)
+                    : ctx.getString(R.string.sheet_edit, i);
             list.addView(bubble(versions.get(i), tag, i == versions.size() - 1));
         }
         int maxHeight = (int) (ctx.getResources().getDisplayMetrics().heightPixels * 0.6f);
@@ -113,12 +115,12 @@ final class HistorySheet {
         scroll.addView(list);
         root.addView(scroll);
 
-        TextView hint = label("Long-press a version to copy it", 13, muted, false);
+        TextView hint = label(ctx.getString(R.string.sheet_hint), 13, muted, false);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(px(20), px(10), px(20), 0);
         root.addView(hint);
 
-        TextView close = label("Close", 16, accent, true);
+        TextView close = label(ctx.getString(R.string.sheet_close), 16, accent, true);
         close.setGravity(Gravity.CENTER);
         close.setPadding(px(20), px(14), px(20), px(18));
         close.setOnClickListener(v -> dialog.dismiss());
@@ -154,7 +156,7 @@ final class HistorySheet {
         TextView name = label(tag, 14, current ? accent : blend(accent, muted, 0.35f), true);
         b.addView(name);
 
-        String body = v.text == null || v.text.isEmpty() ? "(no text)" : v.text;
+        String body = v.text == null || v.text.isEmpty() ? ctx.getString(R.string.sheet_no_text) : v.text;
         TextView t = label(body, 16, text, false);
         t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         t.setPadding(0, px(2), 0, 0);
@@ -167,7 +169,7 @@ final class HistorySheet {
         b.setOnLongClickListener(view -> {
             ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(ClipData.newPlainText(tag, v.text == null ? "" : v.text));
-            Toast.makeText(ctx, tag + " copied", Toast.LENGTH_SHORT).show();
+            Toast.makeText(ctx, ctx.getString(R.string.sheet_copied, tag), Toast.LENGTH_SHORT).show();
             return true;
         });
 

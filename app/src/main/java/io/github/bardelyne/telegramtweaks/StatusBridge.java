@@ -109,9 +109,49 @@ final class StatusBridge {
         } catch (Exception e) {
             env.w("status: marker: " + e);
         }
-        env.w("status: not working on Telegram " + version + ": " + broken);
+        String names = translateFeatures(context, broken);
+        env.w("status: not working on Telegram " + version + ": " + names);
         new Handler(Looper.getMainLooper()).postDelayed(() -> Toast.makeText(context,
-                "Telegram Tweaks: " + broken + " not working on Telegram " + version + ". Open Telegram Tweaks for details.",
+                moduleString(context, R.string.toast_broken, names, version),
                 Toast.LENGTH_LONG).show(), 3000);
+    }
+
+    /** Feature keys from {@link Status#broken()} rendered in this module's own strings. */
+    private String translateFeatures(Context ctx, String keys) {
+        if (keys.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        for (String key : keys.split(", ")) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(featureName(ctx, key));
+        }
+        return sb.toString();
+    }
+
+    private String featureName(Context ctx, String key) {
+        switch (key) {
+            case Keys.F_ANTI_DELETE: return moduleString(ctx, R.string.feature_anti_delete);
+            case Keys.F_GHOST: return moduleString(ctx, R.string.feature_ghost);
+            case Keys.F_EDIT_HISTORY: return moduleString(ctx, R.string.feature_edit_history);
+            case Keys.F_SECONDS: return moduleString(ctx, R.string.feature_seconds);
+            case Keys.F_ADS: return moduleString(ctx, R.string.feature_ads);
+            case Keys.F_UNLOCK: return moduleString(ctx, R.string.feature_unlock);
+            case Keys.F_TIMED_MEDIA: return moduleString(ctx, R.string.feature_timed_media);
+            case Keys.F_SCREENSHOTS: return moduleString(ctx, R.string.feature_screenshots);
+            case Keys.F_SAVE_STORIES: return moduleString(ctx, R.string.feature_save_stories);
+            case Keys.F_IDS: return moduleString(ctx, R.string.feature_show_ids);
+            case Keys.F_CHANNEL_SWITCH: return moduleString(ctx, R.string.feature_no_channel_switch);
+            default: return key;
+        }
+    }
+
+    /** Reads a string from this module's own APK, which runs inside Telegram here. */
+    private String moduleString(Context ctx, int resId, Object... args) {
+        try {
+            Context module = ctx.createPackageContext(BuildInfo.PACKAGE, Context.CONTEXT_IGNORE_SECURITY);
+            return args.length == 0 ? module.getString(resId) : module.getString(resId, args);
+        } catch (Throwable t) {
+            env.w("status: module context: " + t);
+            return String.valueOf(resId); // unreachable in practice; never crash a toast
+        }
     }
 }
